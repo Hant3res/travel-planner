@@ -1,0 +1,21 @@
+name: Умный планировщик путешествий
+version: 1.0
+
+destinations:
+  москва:
+    id: 524901
+    currency: RUB
+    timezone: Europe/Moscow
+    language: русский
+  
+  сочи:
+    id: 491422
+    currency: RUB
+    timezone: Europe/Moscow
+    language: русский
+  
+  париж:
+    id: 2988507
+    currency: EUR
+    timezone: Europe/Paris
+    language: французский

@@ -1,0 +1,35 @@
+name: Подготовка к поездке
+
+on:
+  workflow_dispatch:
+    inputs:
+      days_left:
+        description: 'Сколько дней осталось?'
+        required: true
+        type: number
+        default: 3
+
+jobs:
+  prepare:
+    runs-on: ubuntu-latest
+    
+    steps:
+      - name: Отправляем напоминание
+        uses: appleboy/telegram-action@master
+        with:
+          to: ${{ secrets.TELEGRAM_CHAT_ID }}
+          token: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          message: |
+            ⏰ *НАПОМИНАНИЕ О ПОЕЗДКЕ!*
+            
+            До поездки осталось: ${{ github.event.inputs.days_left }} дней
+            
+            *Чек-лист подготовки:*
+            [ ] Проверить документы
+            [ ] Собрать вещи
+            [ ] Зарядить гаджеты
+            [ ] Взять зарядки
+            [ ] Обменять валюту
+            
+            Успей всё подготовить! 🎒
+          parse_mode: markdown

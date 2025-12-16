@@ -1,0 +1,68 @@
+name: Генератор списка вещей
+
+on:
+  workflow_dispatch:
+    inputs:
+      trip_type:
+        description: 'Тип поездки'
+        required: true
+        type: choice
+        options:
+          - пляжный отдых
+          - городской туризм
+          - горный поход
+      days:
+        description: 'Количество дней'
+        required: true
+        type: number
+        default: 7
+
+jobs:
+  packing:
+    runs-on: ubuntu-latest
+    
+    steps:
+      - name: Отправляем список
+        uses: appleboy/telegram-action@master
+        with:
+          to: ${{ secrets.TELEGRAM_CHAT_ID }}
+          token: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          message: |
+            🎒 *СПИСОК ВЕЩЕЙ ДЛЯ ПОЕЗДКИ*
+            
+            Тип: ${{ github.event.inputs.trip_type }}
+            Дней: ${{ github.event.inputs.days }}
+            
+            *Обязательно взять:*
+            • Паспорт/билеты
+            • Деньги/карты
+            • Телефон + зарядку
+            • Лекарства
+            • Одежду на ${{ github.event.inputs.days }} дней
+            
+            *Дополнительно:*
+            • Крем от солнца 🌞
+            • Зонт ☂️
+            • Power bank 🔋
+            • Наушники 🎧
+            
+            Собери всё заранее! ✅
+          parse_mode: markdown
+      
+      - name: Сохраняем список
+        run: |
+          FILE="packing_list_${{ github.event.inputs.trip_type }}.txt"
+          echo "Список для: ${{ github.event.inputs.trip_type }}" > $FILE
+          echo "Дней: ${{ github.event.inputs.days }}" >> $FILE
+          echo "" >> $FILE
+          echo "1. Документы" >> $FILE
+          echo "2. Деньги" >> $FILE
+          echo "3. Одежда" >> $FILE
+          echo "4. Гаджеты" >> $FILE
+          echo "5. Гигиена" >> $FILE
+          
+          git config user.email "github@actions.com"
+          git config user.name "GitHub Actions"
+          git add $FILE
+          git commit -m "Добавлен список вещей"
+          git push

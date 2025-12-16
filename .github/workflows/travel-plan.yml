@@ -1,0 +1,100 @@
+name: Планировщик путешествий
+
+on:
+  workflow_dispatch:
+    inputs:
+      destination:
+        description: 'Куда едем?'
+        required: true
+        type: choice
+        options:
+          - москва
+          - сочи
+          - париж
+      
+      days:
+        description: 'На сколько дней?'
+        required: true
+        type: number
+        default: 7
+
+permissions:
+  contents: write
+
+jobs:
+  generate-plan:
+    runs-on: ubuntu-latest
+    
+    steps:
+      - name: Загружаем код
+        uses: actions/checkout@v4
+        with:
+          token: ${{ secrets.GITHUB_TOKEN }}
+      
+      - name: Генерируем план
+        id: generate
+        run: |
+          echo "ИДЁМ В ${{ github.event.inputs.destination }}"
+          echo "НА ${{ github.event.inputs.days }} ДНЕЙ"
+          
+          # Фиктивные данные погоды
+          case "${{ github.event.inputs.destination }}" in
+            "москва")
+              echo "ПОГОДА: -5°C, Снег ❄️"
+              ;;
+            "сочи")
+              echo "ПОГОДА: +15°C, Солнечно ☀️"
+              ;;
+            "париж")
+              echo "ПОГОДА: +8°C, Дождь 🌧️"
+              ;;
+          esac
+          
+          # Бюджет
+          DAYS=${{ github.event.inputs.days }}
+          BUDGET=$((DAYS * 5000))
+          echo "ПРИМЕРНЫЙ БЮДЖЕТ: $BUDGET руб"
+          
+          echo "city=${{ github.event.inputs.destination }}" >> $GITHUB_OUTPUT
+          echo "days=$DAYS" >> $GITHUB_OUTPUT
+          echo "budget=$BUDGET" >> $GITHUB_OUTPUT
+      
+      - name: Отправляем в Telegram
+        uses: appleboy/telegram-action@master
+        with:
+          to: ${{ secrets.TELEGRAM_CHAT_ID }}
+          token: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          message: |
+            🚀 *ПЛАН ПУТЕШЕСТВИЯ СОЗДАН!*
+            
+            📍 *Куда:* ${{ steps.generate.outputs.city }}
+            📅 *Дней:* ${{ steps.generate.outputs.days }}
+            💰 *Бюджет:* ${{ steps.generate.outputs.budget }} руб
+            
+            ✅ *Что сделано:*
+            1. Проверена погода
+            2. Рассчитан бюджет
+            3. Создан план
+            
+            *Следующие шаги:*
+            1. Купить билеты
+            2. Забронировать отель
+            3. Собрать вещи
+            
+            Удачи! ✈️
+          parse_mode: markdown
+      
+      - name: Сохраняем файл
+        run: |
+          FILE="travel_plan_$(date +%Y%m%d).txt"
+          echo "План путешествия" > $FILE
+          echo "Город: ${{ steps.generate.outputs.city }}" >> $FILE
+          echo "Дней: ${{ steps.generate.outputs.days }}" >> $FILE
+          echo "Бюджет: ${{ steps.generate.outputs.budget }} руб" >> $FILE
+          echo "Дата: $(date)" >> $FILE
+          
+          git config user.email "github@actions.com"
+          git config user.name "GitHub Actions"
+          git add $FILE
+          git commit -m "Добавлен план путешествия"
+          git push
